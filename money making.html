@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Form - Money Making Community</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1a1a40, #3b0066, #0d1b2a, #6a0dad);
+      background-size: 400% 400%;
+      animation: gradientBG 12s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .form-container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+      width: 100%;
+      max-width: 480px;
+      color: #fff;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #ffccff;
+      text-shadow: 0 0 8px #ff80ff;
+    }
+    label {
+      font-weight: 500;
+      display: block;
+      margin: 12px 0 6px;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 16px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 15px;
+    }
+    .phone-input {
+      display: flex;
+      align-items: center;
+    }
+    .phone-input span {
+      background: #4a148c;
+      padding: 12px;
+      border-radius: 8px 0 0 8px;
+      color: #fff;
+      font-weight: bold;
+    }
+    .phone-input input {
+      flex: 1;
+      border-radius: 0 8px 8px 0;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(45deg, #ff00cc, #3333ff);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 12px #ff99ff;
+    }
+    .confirmation {
+      text-align: center;
+      color: #a6ff4d;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="form-container">
+  <h2> 💲 Money Making Ceremony</h2>
+  <form id="bookingForm">
+    <label>Full Name</label>
+    <input type="text" id="name" required>
+
+    <label>Phone Number</label>
+    <div class="phone-input">
+      <span>+91</span>
+      <input type="tel" id="phone" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit number">
+    </div>
+
+    <label>Address</label>
+    <input type="text" id="address" required>
+
+    <label>Date of Birth</label>
+    <input type="date" id="dob" required>
+
+    <label>WhatsApp Number</label>
+    <div class="phone-input">
+      <span>+91</span>
+      <input type="tel" id="whatsapp" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit WhatsApp number">
+    </div>
+
+    <label>City</label>
+    <input type="text" id="city" required>
+
+    <label>Email Address</label>
+    <input type="email" id="email" required>
+
+    <button type="submit">Pay ₹99 & Submit</button>
+  </form>
+
+  <div class="confirmation" id="confirmationMessage"></div>
+</div>
+
+<!-- Razorpay -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<!-- EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@2/dist/email.min.js"></script>
+<script>
+  emailjs.init("F6FlanejkBYO-GKQs"); // replace with your EmailJS User ID
+
+  document.getElementById("bookingForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    // Validate numbers
+    const phone = document.getElementById("phone").value;
+    const whatsapp = document.getElementById("whatsapp").value;
+    if(phone.length !== 10 || whatsapp.length !== 10){
+      alert("Phone & WhatsApp numbers must be 10 digits.");
+      return;
+    }
+
+    // Collect form data
+    const userData = {
+      name: document.getElementById("name").value,
+      phone: "+91" + phone,
+      address: document.getElementById("address").value,
+      dob: document.getElementById("dob").value,
+      whatsapp: "+91" + whatsapp,
+      city: document.getElementById("city").value,
+      email: document.getElementById("email").value
+    };
+
+    // Generate Booking ID
+    const now = new Date();
+    const bookingId = "BK" + 
+      now.getFullYear().toString().slice(-2) +
+      ("0"+(now.getMonth()+1)).slice(-2) +
+      ("0"+now.getDate()).slice(-2) +
+      ("0"+now.getHours()).slice(-2) +
+      ("0"+now.getMinutes()).slice(-2) +
+      ("0"+now.getSeconds()).slice(-2);
+
+    // Razorpay options
+    const options = {
+      "key": "rzp_live_RAjoeBtYKQCfDA", // Replace with Razorpay Key
+      "amount": 9900,
+      "currency": "INR",
+      "name": "Money Making Ceremony",
+      "description": "Booking Payment",
+      "handler": function (response){
+        // Success message
+        document.getElementById("confirmationMessage").innerText = 
+          "✅ Your booking is confirmed. Booking ID: " + bookingId;
+
+        // Send email to user
+        emailjs.send("service_5t1urkq","template_tyly8kw",{
+          to_email: userData.email,
+          subject: "Booking Confirmed - Money Making Ceremony",
+          message: `Hello ${userData.name},\n\nYour booking is confirmed!\nBooking ID: ${bookingId}\n\nThank you for enrolling in Money Making Ceremony.`
+        });
+
+        // Send email to Admin
+        emailjs.send("service_5t1urkq","template_zfq0ynh",{
+          to_email: "ambekarvaishnavi49@gmail.com",
+          subject: "New Booking Alert",
+          message: `New booking confirmed!\n\nBooking ID: ${bookingId}\nName: ${userData.name}\nEmail: ${userData.email}\nPhone: ${userData.phone}\nWhatsApp: ${userData.whatsapp}\nCity: ${userData.city}\nAddress: ${userData.address}\nDOB: ${userData.dob}`
+        });
+      },
+      "prefill": {
+        "name": userData.name,
+        "email": userData.email,
+        "contact": userData.phone
+      },
+      "theme": {
+        "color": "#8e24aa"
+      }
+    };
+
+    const rzp1 = new Razorpay(options);
+    rzp1.open();
+  });
+</script>
+</body>
+</html>
+
